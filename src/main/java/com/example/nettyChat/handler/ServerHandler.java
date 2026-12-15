@@ -87,8 +87,12 @@ public class ServerHandler extends ChannelInboundHandlerAdapter {
     // 같은 한글도 자모가 나뉜 채로 올 수 있어 합친 뒤 비교한다.
     String newNickname = Normalizer.normalize(requested, Normalizer.Form.NFC);
     String newKey = toKey(newNickname);
-    if(!NICKNAME_PATTERN.matcher(newNickname).matches() || newKey.equals(RESERVED_NICKNAME)) {
+    if(!NICKNAME_PATTERN.matcher(newNickname).matches()) {
       channel.writeAndFlush(serverLine("invalid nickname: 2-12 letters, digits, _ or -"));
+      return;
+    }
+    if(newKey.equals(RESERVED_NICKNAME)) {
+      channel.writeAndFlush(serverLine("nickname not allowed"));
       return;
     }
 
@@ -100,7 +104,8 @@ public class ServerHandler extends ChannelInboundHandlerAdapter {
     }
 
     nickname = newNickname;
-    System.out.println("[nickname] :" + channel.remoteAddress() + " " + oldNickname + " -> " + newNickname);
+    System.out.println("[nickname] :" + channel.remoteAddress() + " "
+        + (oldNickname == null ? "" : oldNickname + " -> ") + newNickname);
     channel.writeAndFlush(serverLine("your nickname is ".concat(newNickname)));
     if(oldNickname == null) {
       sendToOthers(channel, serverLine(newNickname.concat(" login")));

@@ -77,6 +77,27 @@ class ServerInitializerTest {
   }
 
   @Test
+  void lineAtLimitIsDeliveredWhenDelimiterIsSplit() {
+    String line = "a".repeat(1024);
+
+    send(line + "\r");
+    send("\n");
+
+    assertEquals("[kim]" + line + "\n", received(receiver));
+    assertEquals("", received(sender));
+  }
+
+  @Test
+  void tooLongLineIsReportedOnceWhenSplit() {
+    send("a".repeat(1025));
+    send("a".repeat(2000) + "\r");
+    send("\nnext\n");
+
+    assertEquals("[SERVER] message too long\n", received(sender));
+    assertEquals("[kim]next\n", received(receiver));
+  }
+
+  @Test
   void tooLongLineIsDroppedAndConnectionStaysOpen() {
     send("a".repeat(1025) + "\nnext\n");
 

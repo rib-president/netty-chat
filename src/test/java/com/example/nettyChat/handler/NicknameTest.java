@@ -101,13 +101,24 @@ class NicknameTest {
 
   @ParameterizedTest
   @ValueSource(strings = {"/nick", "/nick ", "/nick a", "/nick abcdefghijklm", "/nick kim lee",
-      "/nick kim]", "/nick SERVER", "/nick server"})
+      "/nick kim]"})
   void invalidNicknameIsRejected(String command) {
     clear();
 
     a.writeInbound(command);
 
     assertEquals(INVALID, received(a));
+    assertEquals("", received(b));
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"SERVER", "server"})
+  void reservedNicknameIsRejected(String name) {
+    clear();
+
+    a.writeInbound("/nick " + name);
+
+    assertEquals("[SERVER] nickname not allowed\n", received(a));
     assertEquals("", received(b));
   }
 
