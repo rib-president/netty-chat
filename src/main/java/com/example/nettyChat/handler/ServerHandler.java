@@ -18,7 +18,7 @@ public class ServerHandler extends ChannelInboundHandlerAdapter {
     System.out.println("[channelRegistered] :".concat(newChannel.remoteAddress().toString()));
 
     for(Channel channel : channelGroup) {
-      channel.write("[SERVER] ".concat(newChannel.remoteAddress().toString()).concat(" login"));
+      channel.writeAndFlush("[SERVER] ".concat(newChannel.remoteAddress().toString()).concat(" login"));
     }
     channelGroup.add(newChannel);
   }
@@ -35,7 +35,7 @@ public class ServerHandler extends ChannelInboundHandlerAdapter {
     System.out.println("[channelUnregistered] :".concat(oldChannel.remoteAddress().toString()));
 
     for(Channel channel : channelGroup) {
-      channel.write("[SERVER] ".concat(oldChannel.remoteAddress().toString())
+      channel.writeAndFlush("[SERVER] ".concat(oldChannel.remoteAddress().toString())
           .concat(" logout"));
       channelGroup.remove(oldChannel);
     }
@@ -47,6 +47,9 @@ public class ServerHandler extends ChannelInboundHandlerAdapter {
     System.out.println("[channelRead] :" + message);
     Channel msgSender = ctx.channel();
     for(Channel channel : channelGroup) {
+      if(channel == msgSender) {
+        continue;
+      }
       channel.writeAndFlush("[".concat(msgSender.remoteAddress().toString())
           .concat("]")
           .concat(message)
