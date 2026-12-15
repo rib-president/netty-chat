@@ -17,6 +17,10 @@ class ServerHandlerTest {
   void connectTwoClients() {
     sender = connect();
     receiver = connect();
+    sender.releaseOutbound();
+    receiver.releaseOutbound();
+    sender.writeInbound("/nick kim");
+    receiver.writeInbound("/nick lee");
   }
 
   @AfterEach
@@ -28,17 +32,19 @@ class ServerHandlerTest {
   @Test
   void messageGoesToOthersButNotToSender() {
     sender.releaseOutbound();
+    receiver.releaseOutbound();
 
     sender.writeInbound("hello");
 
-    assertEquals("[embedded]hello\n", receiver.readOutbound());
+    assertEquals("[kim]hello\n", receiver.readOutbound());
     assertNull(sender.readOutbound());
   }
 
   @Test
   void loginNoticeIsSentWithoutWaitingForNextMessage() {
-    assertEquals("[SERVER] embedded login", sender.readOutbound());
-    assertNull(receiver.readOutbound());
+    assertEquals("[SERVER] your nickname is kim\n", sender.readOutbound());
+    assertEquals("[SERVER] lee login\n", sender.readOutbound());
+    assertNull(sender.readOutbound());
   }
 
   @Test
@@ -47,7 +53,7 @@ class ServerHandlerTest {
 
     receiver.close();
 
-    assertEquals("[SERVER] embedded logout", sender.readOutbound());
+    assertEquals("[SERVER] lee logout\n", sender.readOutbound());
   }
 
   // EmbeddedChannel의 기본 id는 모두 같아서 ChannelGroup이 한 채널로 본다.

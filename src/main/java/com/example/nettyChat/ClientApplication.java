@@ -13,6 +13,7 @@ import io.netty.handler.codec.string.StringDecoder;
 import io.netty.handler.codec.string.StringEncoder;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
@@ -36,8 +37,8 @@ public class ClientApplication {
             @Override
             protected void initChannel(SocketChannel socketChannel) throws Exception {
               ChannelPipeline pipeline = socketChannel.pipeline();
-              pipeline.addLast(new StringDecoder());
-              pipeline.addLast(new StringEncoder());
+              pipeline.addLast(new StringDecoder(StandardCharsets.UTF_8));
+              pipeline.addLast(new StringEncoder(StandardCharsets.UTF_8));
               pipeline.addLast(new ClientHandler());
             }
           });
