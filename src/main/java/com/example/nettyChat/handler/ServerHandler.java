@@ -5,6 +5,7 @@ import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelInboundHandlerAdapter;
 import io.netty.channel.group.ChannelGroup;
 import io.netty.channel.group.DefaultChannelGroup;
+import io.netty.handler.codec.TooLongFrameException;
 import io.netty.util.concurrent.GlobalEventExecutor;
 
 import java.util.List;
@@ -44,6 +45,9 @@ public class ServerHandler extends ChannelInboundHandlerAdapter {
   @Override
   public void channelRead(ChannelHandlerContext ctx, Object msg) {
     String message = (String) msg;
+    if(message.isEmpty()) {
+      return;
+    }
     System.out.println("[channelRead] :" + message);
     Channel msgSender = ctx.channel();
     for(Channel channel : channelGroup) {
@@ -63,6 +67,10 @@ public class ServerHandler extends ChannelInboundHandlerAdapter {
 
   @Override
   public void exceptionCaught(ChannelHandlerContext ctx, Throwable cause) {
+    if(cause instanceof TooLongFrameException) {
+      ctx.writeAndFlush("[SERVER] message too long\n");
+      return;
+    }
     cause.printStackTrace();
     ctx.close();
   }
