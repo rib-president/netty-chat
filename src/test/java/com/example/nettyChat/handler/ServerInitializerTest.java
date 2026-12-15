@@ -21,6 +21,7 @@ class ServerInitializerTest {
   void connectTwoClients() {
     sender = connect();
     receiver = connect();
+    send("/nick kim\n");
     received(sender);
     received(receiver);
   }
@@ -38,14 +39,14 @@ class ServerInitializerTest {
 
     send("lo\r\n");
 
-    assertEquals("[embedded]hello\n", received(receiver));
+    assertEquals("[kim]hello\n", received(receiver));
   }
 
   @Test
   void linesInOnePacketAreSeparateMessages() {
     send("one\r\ntwo\n");
 
-    assertEquals("[embedded]one\n[embedded]two\n", received(receiver));
+    assertEquals("[kim]one\n[kim]two\n", received(receiver));
   }
 
   @Test
@@ -55,7 +56,7 @@ class ServerInitializerTest {
     sender.writeInbound(Unpooled.copiedBuffer(Arrays.copyOfRange(bytes, 0, 4)));
     sender.writeInbound(Unpooled.copiedBuffer(Arrays.copyOfRange(bytes, 4, bytes.length)));
 
-    assertEquals("[embedded]안녕\n", received(receiver));
+    assertEquals("[kim]안녕\n", received(receiver));
   }
 
   @Test
@@ -72,7 +73,7 @@ class ServerInitializerTest {
 
     send(line + "\n");
 
-    assertEquals("[embedded]" + line + "\n", received(receiver));
+    assertEquals("[kim]" + line + "\n", received(receiver));
   }
 
   @Test
@@ -80,7 +81,7 @@ class ServerInitializerTest {
     send("a".repeat(1025) + "\nnext\n");
 
     assertEquals("[SERVER] message too long\n", received(sender));
-    assertEquals("[embedded]next\n", received(receiver));
+    assertEquals("[kim]next\n", received(receiver));
     assertTrue(sender.isOpen());
   }
 
